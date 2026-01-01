@@ -6387,6 +6387,16 @@ async def improved_main():
     if not token:
         logger.error("❌ Missing TELEGRAM_BOT_TOKEN")
         return
+    logger.info("🚀 Starting CoinWinRBot on Railway...")
+    
+    # Railway-specific: Check if we're running on Railway
+    is_railway = os.getenv('RAILWAY_ENVIRONMENT') is not None
+    
+    if is_railway:
+        logger.info("🚂 Detected Railway environment")
+        # Railway provides better connection limits
+        if Config.DATABASE_TYPE == 'mysql':
+            Config.MYSQL_POOL_SIZE = 10  # Can use more on Railway
     
     logger.info("🚀 Starting CoinWinRBot...")
     
@@ -6466,11 +6476,10 @@ async def improved_main():
         application.add_error_handler(error_handler)
         
         logger.info("="*60)
-        logger.info("✅ Bot Ready")
-        logger.info(f"📊 Max Concurrent: {task_manager.semaphore._value}")
-        logger.info(f"⚡ Rate Limits: {rate_limiter.per_user_limit}/min per user")
-        logger.info(f"💾 Cache Size: {cache_manager.max_size}")
+        logger.info("✅ Bot Ready on Railway")
+        logger.info(f"🌍 Environment: {os.getenv('RAILWAY_ENVIRONMENT', 'development')}")
         logger.info("="*60)
+        
         
         # Start bot
         await application.start()
